@@ -1,4 +1,4 @@
-// Site do Último Gerador: idioma, formulários de aviso (só front-end por enquanto), mini-jogo do topo,
+// Site do The Last Generator: idioma, formulários de aviso (só front-end por enquanto), mini-jogo do topo,
 // rolagem com capítulos, a demo do jogo dentro da página, elenco 3D e galeria.
 import { EN, DYN, CAST } from "./i18n.js";
 
@@ -56,8 +56,8 @@ function setLang(next, save = true) {
   });
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   document.title = lang === "pt"
-    ? "Último Gerador — um senhor, uma casa e muita gambiarra elétrica contra a noite"
-    : "Último Gerador — an old man, a house and a whole lot of electric tinkering against the night";
+    ? "The Last Generator — um senhor, uma casa e muita gambiarra elétrica contra a noite"
+    : "The Last Generator — an old man, a house and a whole lot of electric tinkering against the night";
   if (save) localStorage.setItem("ug_lang", lang);
   renderCastList();
   refreshLever();
@@ -273,7 +273,7 @@ function demo() {
     setTimeout(() => {
       const frame = document.createElement("iframe");
       frame.src = CONFIG.demoUrl;
-      frame.title = lang === "pt" ? "Demo do Último Gerador" : "Último Gerador demo";
+      frame.title = lang === "pt" ? "Demo do The Last Generator" : "The Last Generator demo";
       frame.allow = "fullscreen; autoplay; gamepad";
       screen.append(frame);
       off.hidden = true;

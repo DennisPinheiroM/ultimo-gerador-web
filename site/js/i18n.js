@@ -57,7 +57,7 @@ export const EN = {
   "road.s4": "Old Dam Lock", "road.n4": "nights 14–16", "road.s5": "Stilt Village", "road.n5": "nights 17–19",
   "road.s6": "Coroa Island Lighthouse", "road.n6": "nights 20–22",
   "final.title": "Don't miss the launch",
-  "final.text": "Leave your email. When Último Gerador lands on Steam, you'll be the first to know.",
+  "final.text": "Leave your email. When The Last Generator lands on Steam, you'll be the first to know.",
   "footer.text": "an independent game in development, made with Godot.",
   "footer.privacy": "Your email will only be used to tell you about the game's launch. You can leave the list at any time.",
   "lb.prev": "Previous", "lb.next": "Next", "lb.close": "Close",
