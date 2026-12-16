@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Último Gerador — um senhor, uma casa e muita gambiarra elétrica contra a noite</title>
+<meta name="description" content="Tower defense noturno e tiro top-down de dia. Seu Arlindo defende a casa com invenções elétricas contra hordas de zumbis. Jogue a demo grátis no navegador e seja avisado do lançamento na Steam.">
+<meta name="theme-color" content="#141320">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Último Gerador — demo no navegador">
+<meta property="og:description" content="Um senhor, uma casa e muita gambiarra elétrica contra a noite. Jogue as 7 primeiras noites e seja avisado do lançamento na Steam.">
+<meta property="og:url" content="https://dennispinheirom.github.io/ultimo-gerador-web/site/">
+<meta property="og:image" content="https://dennispinheirom.github.io/ultimo-gerador-web/site/img/og.jpg">
+<link rel="canonical" href="https://dennispinheirom.github.io/ultimo-gerador-web/site/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Pular para o conteúdo</a>
+<div class="lamp" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#topo" aria-label="Último Gerador — início">
+    <svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span>Último Gerador</span>
+  </a>
+  <nav class="nav" aria-label="Seções">
+    <a href="#jogo" data-i18n="nav.game">O jogo</a>
+    <a href="#demo" data-i18n="nav.demo">Demo</a>
+    <a href="#elenco" data-i18n="nav.cast">Elenco</a>
+    <a href="#galeria" data-i18n="nav.gallery">Galeria</a>
+  </nav>
+  <div class="topbar-end">
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn-spark btn-sm" href="#avise" data-i18n="nav.cta">Me avise</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============================================================ HERO -->
+<section class="hero" id="topo" aria-labelledby="hero-title">
+  <canvas class="diorama" id="diorama" aria-label="Cena 3D interativa: a casa de Seu Arlindo à noite, com zumbis chegando" data-i18n-attr="aria-label:hero.canvas"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.kicker">Tower defense + tiro top-down · Em breve na Steam</span></p>
+    <h1 class="title-tag" id="hero-title">
+      <span class="title-main">Último<br>Gerador</span>
+      <span class="title-sub" data-i18n="hero.tagline">um senhor, uma casa e muita gambiarra elétrica contra a noite</span>
+    </h1>
+    <p class="pitch" data-i18n="hero.pitch">De noite, Seu Arlindo defende a casa com torretas, molas e geradores que ele mesmo inventou. De dia, sai pelos arredores atrás de peças e plantas novas. Quanto mais luz, mais longe ficam os zumbis.</p>
+
+    <form class="lead plate" id="lead-hero" novalidate data-source="hero">
+      <span class="rivets" aria-hidden="true"></span>
+      <h2 class="lead-title" data-i18n="form.title">Seja avisado do lançamento na Steam</h2>
+      <div class="lead-row">
+        <div class="field">
+          <label for="email-hero" data-i18n="form.label">Seu e-mail</label>
+          <input id="email-hero" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="voce@email.com" data-i18n-attr="placeholder:form.placeholder" aria-describedby="email-hero-msg">
+        </div>
+        <button class="btn btn-spark" type="submit"><span data-i18n="form.button">Me avise</span><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></button>
+      </div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg" id="email-hero-msg" role="status" aria-live="polite" data-i18n="form.note">Um e-mail no lançamento. Sem spam.</p>
+    </form>
+    <a class="link-demo" href="#demo"><span data-i18n="hero.demo">Ou jogue a demo grátis agora</span> <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a>
+  </div>
+
+  <!-- HUD do mini-jogo do topo -->
+  <div class="hud" id="hud" aria-label="Mini-jogo" data-i18n-attr="aria-label:hud.label">
+    <div class="hud-energy plate-sm" aria-live="off">
+      <svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>
+      <span class="sr" data-i18n="hud.energy">Energia</span>
+      <output id="energy">50</output>
+    </div>
+    <div class="hud-bar plate-sm">
+      <button type="button" class="slot" data-build="generator" aria-pressed="false">
+        <span class="key">1</span><span class="cost">50</span>
+        <svg class="ico" aria-hidden="true"><use href="#i-gen"/></svg>
+        <span class="slot-name" data-i18n="hud.generator">Gerador</span>
+      </button>
+      <button type="button" class="slot" data-build="turret" aria-pressed="false">
+        <span class="key">2</span><span class="cost">100</span>
+        <svg class="ico" aria-hidden="true"><use href="#i-turret"/></svg>
+        <span class="slot-name" data-i18n="hud.turret">Torreta</span>
+      </button>
+      <div class="kills"><span data-i18n="hud.kills">Derrubados</span> <output id="kills">0</output></div>
+    </div>
+    <p class="hud-hint" id="hud-hint" data-i18n="hud.hint">Clique nas faíscas para juntar energia. Clique nos zumbis para atirar.</p>
+  </div>
+  <a class="scroll-cue" href="#jogo" aria-label="Rolar para o jogo" data-i18n-attr="aria-label:hero.scroll"><span></span></a>
+</section>
+
+<!-- ============================================================ FITA -->
+<div class="tape-strip" aria-hidden="true">
+  <div class="tape-track">
+    <span data-i18n="strip.1">7 noites grátis no navegador</span><i>✦</i>
+    <span data-i18n="strip.2">22 noites na campanha completa</span><i>✦</i>
+    <span data-i18n="strip.3">22 defesas para inventar</span><i>✦</i>
+    <span data-i18n="strip.4">15 idiomas</span><i>✦</i>
+    <span data-i18n="strip.5">Em breve na Steam</span><i>✦</i>
+    <span data-i18n="strip.1">7 noites grátis no navegador</span><i>✦</i>
+    <span data-i18n="strip.2">22 noites na campanha completa</span><i>✦</i>
+    <span data-i18n="strip.3">22 defesas para inventar</span><i>✦</i>
+    <span data-i18n="strip.4">15 idiomas</span><i>✦</i>
+    <span data-i18n="strip.5">Em breve na Steam</span><i>✦</i>
+  </div>
+</div>
+
+<!-- ============================================================ O JOGO (rolagem com capítulos) -->
+<section class="loop" id="jogo" aria-labelledby="loop-title" data-phase="0">
+  <header class="section-head">
+    <p class="kicker-marker" data-i18n="loop.kicker">como funciona</p>
+    <h2 id="loop-title" data-i18n="loop.title">O dia e a noite de Seu Arlindo</h2>
+  </header>
+  <div class="loop-grid">
+    <div class="loop-visual" aria-hidden="true">
+      <div class="dial">
+        <div class="dial-disc">
+          <span class="moon"></span><span class="sun"></span>
+        </div>
+        <div class="dial-horizon"></div>
+      </div>
+      <div class="shots">
+        <img src="img/noite-horda.webp" alt="" width="1600" height="900" class="on">
+        <img src="img/noite-defesas.webp" alt="" width="1600" height="900" loading="lazy">
+        <img src="img/dia-ninhos.webp" alt="" width="1600" height="900" loading="lazy">
+        <img src="img/noite-tempestade.webp" alt="" width="1600" height="900" loading="lazy">
+      </div>
+      <ol class="progress"><li class="on"></li><li></li><li></li><li></li></ol>
+    </div>
+    <div class="chapters">
+      <article class="chapter" data-step="0">
+        <img class="chapter-shot" src="img/noite-horda.webp" alt="A casa à noite cercada de torretas e geradores, zumbis chegando pela grade" data-i18n-attr="alt:loop.1.alt" width="1600" height="900" loading="lazy">
+        <p class="chapter-kicker"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span data-i18n="loop.1.k">Noite</span></p>
+        <h3 data-i18n="loop.1.t">A casa é o centro do mundo</h3>
+        <p data-i18n="loop.1.p">Os zumbis vêm de todos os lados procurando o caminho mais curto. Cada barricada muda a rota deles, cada torreta precisa estar no lugar certo. Se a casa cair, a noite recomeça.</p>
+      </article>
+      <article class="chapter" data-step="1">
+        <img class="chapter-shot" src="img/noite-defesas.webp" alt="Geradores enfileirados ao lado da casa, soltando faíscas" data-i18n-attr="alt:loop.2.alt" width="1600" height="900" loading="lazy">
+        <p class="chapter-kicker"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span data-i18n="loop.2.k">Energia</span></p>
+        <h3 data-i18n="loop.2.t">Faísca por faísca</h3>
+        <p data-i18n="loop.2.p">Geradores soltam faíscas de energia. Junte, gaste, invista: um gerador a mais agora pode ser a torreta que vai faltar daqui a pouco.</p>
+      </article>
+      <article class="chapter" data-step="2">
+        <img class="chapter-shot" src="img/dia-ninhos.webp" alt="Missão de dia no ferro-velho: o senhor atira em zumbis entre pneus e tambores" data-i18n-attr="alt:loop.3.alt" width="1600" height="900" loading="lazy">
+        <p class="chapter-kicker"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span data-i18n="loop.3.k">Dia</span></p>
+        <h3 data-i18n="loop.3.t">Lá fora, de arma na mão</h3>
+        <p data-i18n="loop.3.p">De dia o jogo muda: você controla o senhor em missões de tiro vistas de cima. Conserte geradores, recolha peças, destrua ninhos e monte torretas portáteis no meio da briga. Cada missão traz uma arma ou uma defesa nova.</p>
+      </article>
+      <article class="chapter" data-step="3">
+        <img class="chapter-shot" src="img/noite-tempestade.webp" alt="A casa sob uma tempestade, com chuva forte sobre o pomar" data-i18n-attr="alt:loop.4.alt" width="1600" height="900" loading="lazy">
+        <p class="chapter-kicker"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span data-i18n="loop.4.k">Clima</span></p>
+        <h3 data-i18n="loop.4.t">Nenhuma noite é igual</h3>
+        <p data-i18n="loop.4.p">Névoa no córrego, tempestade no pomar, apagão na cerca caída, lua de sangue na última noite. O tempo muda as regras, e você muda a defesa.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ DEMO -->
+<section class="demo" id="demo" aria-labelledby="demo-title">
+  <header class="section-head">
+    <p class="kicker-marker" data-i18n="demo.kicker">Demo</p>
+    <h2 id="demo-title" data-i18n="demo.title">Ligue o gerador</h2>
+    <p class="lede" data-i18n="demo.lede">As 7 primeiras noites e as missões da casa, direto no navegador. Sem instalar nada.</p>
+    <ul class="chips">
+      <li><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg><span data-i18n="demo.chip1">Teclado e mouse</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="demo.chip2">Controle</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="demo.chip3">O progresso fica salvo neste navegador</span></li>
+    </ul>
+  </header>
+
+  <div class="machine plate">
+    <span class="rivets" aria-hidden="true"></span>
+    <div class="machine-screen" id="demo-screen">
+      <div class="screen-off" id="demo-off">
+        <div class="off-inner">
+          <p class="off-label" data-i18n="demo.off">Gerador desligado</p>
+          <p class="off-note mobile-only" data-i18n="demo.mobile">A demo foi feita para teclado e mouse. No celular, abra este site no computador para jogar.</p>
+        </div>
+      </div>
+    </div>
+    <div class="machine-panel">
+      <div class="lamp-row" aria-hidden="true"><span class="led" id="led"></span><span class="gauge"><span class="needle" id="needle"></span></span></div>
+      <button type="button" class="lever" id="lever" aria-pressed="false" aria-describedby="lever-help">
+        <span class="lever-slot"><span class="lever-arm"><span class="lever-knob"></span></span></span>
+        <span class="lever-label" data-i18n="demo.lever">Puxe a alavanca</span>
+      </button>
+      <p class="sr" id="lever-help" data-i18n="demo.leverHelp">Liga a demo do jogo dentro desta página.</p>
+      <div class="machine-actions">
+        <button type="button" class="btn btn-metal" id="demo-full" disabled><svg class="ico" aria-hidden="true"><use href="#i-full"/></svg><span data-i18n="demo.full">Tela cheia</span></button>
+        <button type="button" class="btn btn-metal" id="demo-stop" disabled><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg><span data-i18n="demo.stop">Desligar</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="controls paper">
+    <h3 data-i18n="demo.controls">Controles</h3>
+    <dl>
+      <div><dt data-i18n="demo.c.night">Noite</dt><dd data-i18n="demo.c.nightText">Mouse escolhe a casa da grade e constrói · 1 a 6 escolhem a defesa · E melhora · segure X para desmontar</dd></div>
+      <div><dt data-i18n="demo.c.day">Dia</dt><dd data-i18n="demo.c.dayText">WASD move · mouse mira e atira · R recarrega · 1 a 3 escolhem o kit · botão direito monta</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================================================ ELENCO 3D -->
+<section class="cast" id="elenco" aria-labelledby="cast-title">
+  <header class="section-head">
+    <p class="kicker-marker" data-i18n="cast.kicker">elenco</p>
+    <h2 id="cast-title" data-i18n="cast.title">Quem mora por aqui</h2>
+    <p class="lede" data-i18n="cast.lede">Os modelos 3D do jogo. Arraste para girar.</p>
+  </header>
+  <div class="cast-grid">
+    <div class="cast-list">
+      <div class="tabs" role="tablist" aria-label="Grupos" data-i18n-attr="aria-label:cast.groups">
+        <button role="tab" type="button" id="tab-people" aria-controls="cast-items" aria-selected="true" data-group="people" data-i18n="cast.people">Gente</button>
+        <button role="tab" type="button" id="tab-zombies" aria-controls="cast-items" aria-selected="false" data-group="zombies" data-i18n="cast.zombies">Zumbis</button>
+        <button role="tab" type="button" id="tab-defenses" aria-controls="cast-items" aria-selected="false" data-group="defenses" data-i18n="cast.defenses">Defesas</button>
+      </div>
+      <ul class="cast-items" id="cast-items" role="tabpanel" aria-labelledby="tab-people"></ul>
+    </div>
+    <figure class="cast-stage">
+      <canvas id="viewer" aria-hidden="true"></canvas>
+      <div class="stage-loading" id="viewer-loading" data-i18n="cast.loading">carregando…</div>
+      <figcaption class="cast-card paper" id="cast-card" aria-live="polite">
+        <h3 id="cast-name"></h3>
+        <p id="cast-desc"></p>
+        <p class="cast-tag" id="cast-tag"></p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ GALERIA -->
+<section class="gallery" id="galeria" aria-labelledby="gallery-title">
+  <header class="section-head">
+    <p class="kicker-marker" data-i18n="gallery.kicker">galeria</p>
+    <h2 id="gallery-title" data-i18n="gallery.title">Do caderno de Seu Arlindo</h2>
+  </header>
+  <ul class="board">
+    <li><button type="button" class="polaroid" data-full="img/noite-horda.webp"><img src="img/noite-horda.webp" alt="Noite 6: a horda chega e as torretas acendem em volta da casa" data-i18n-attr="alt:g.1" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.1c">noite 6 — segurou!</span></button></li>
+    <li><button type="button" class="polaroid" data-full="img/intro.webp"><img src="img/intro.webp" alt="Seu Arlindo na varanda de casa, ao lado do primeiro gerador, ao entardecer" data-i18n-attr="alt:g.2" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.2c">três anos sem luz na cidade</span></button></li>
+    <li><button type="button" class="polaroid" data-full="img/dia-ferro-velho.webp"><img src="img/dia-ferro-velho.webp" alt="Missão no ferro-velho: destruir os ninhos de zumbi" data-i18n-attr="alt:g.3" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.3c">ferro-velho: 3 ninhos</span></button></li>
+    <li><button type="button" class="polaroid" data-full="img/noite-lua-de-sangue.webp"><img src="img/noite-lua-de-sangue.webp" alt="A sétima noite, sob a lua de sangue, antes da horda final da casa" data-i18n-attr="alt:g.4" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.4c">lua de sangue. última noite.</span></button></li>
+    <li><button type="button" class="polaroid" data-full="img/dia-radio.webp"><img src="img/dia-radio.webp" alt="Missão da torre de rádio: levar a bateria até o ponto de entrega" data-i18n-attr="alt:g.5" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.5c">bateria pra torre de rádio</span></button></li>
+    <li><button type="button" class="polaroid" data-full="img/noite-onda.webp"><img src="img/noite-onda.webp" alt="Zumbis atravessando a grade rumo à casa durante uma onda" data-i18n-attr="alt:g.6" width="1600" height="900" loading="lazy"><span class="cap" data-i18n="g.6c">onda 2 de 5</span></button></li>
+  </ul>
+</section>
+
+<!-- ============================================================ A ESTRADA + CTA FINAL -->
+<section class="road" id="avise" aria-labelledby="road-title">
+  <header class="section-head">
+    <p class="kicker-marker" data-i18n="road.kicker">e depois da sétima noite?</p>
+    <h2 id="road-title" data-i18n="road.title">A estrada continua</h2>
+    <p class="lede" data-i18n="road.lede">Seu Arlindo tranca a porta e pega a estrada com a caixa de ferramentas. O jogo completo tem 22 noites, um comboio, uma balsa e um farol para acender.</p>
+  </header>
+  <ol class="route">
+    <li class="stop here"><span class="pin"></span><strong data-i18n="road.s1">A casa</strong><span data-i18n="road.n1">noites 1–7</span><em data-i18n="road.here">demo · você está aqui</em></li>
+    <li class="stop"><span class="pin"></span><strong>Posto Boa Viagem</strong><span data-i18n="road.n2">noites 8–10</span></li>
+    <li class="stop"><span class="pin"></span><strong data-i18n="road.s3">Ponte do Rio Manso</strong><span data-i18n="road.n3">noites 11–13</span></li>
+    <li class="stop"><span class="pin"></span><strong data-i18n="road.s4">Eclusa da Barragem Velha</strong><span data-i18n="road.n4">noites 14–16</span></li>
+    <li class="stop"><span class="pin"></span><strong data-i18n="road.s5">Vila das Palafitas</strong><span data-i18n="road.n5">noites 17–19</span></li>
+    <li class="stop last"><span class="pin"></span><strong data-i18n="road.s6">Farol da Ilha do Coroa</strong><span data-i18n="road.n6">noites 20–22</span></li>
+  </ol>
+
+  <form class="lead lead-big paper" id="lead-final" novalidate data-source="final">
+    <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
+    <h2 class="lead-title" data-i18n="final.title">Não perca o lançamento</h2>
+    <p class="lead-text" data-i18n="final.text">Deixe seu e-mail. Quando o Último Gerador chegar na Steam, você fica sabendo primeiro.</p>
+    <div class="lead-row">
+      <div class="field">
+        <label for="email-final" data-i18n="form.label">Seu e-mail</label>
+        <input id="email-final" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="voce@email.com" data-i18n-attr="placeholder:form.placeholder" aria-describedby="email-final-msg">
+      </div>
+      <button class="btn btn-spark" type="submit"><span data-i18n="form.button">Me avise</span><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></button>
+    </div>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="msg" id="email-final-msg" role="status" aria-live="polite" data-i18n="form.note">Um e-mail no lançamento. Sem spam.</p>
+  </form>
+</section>
+</main>
+
+<footer class="footer">
+  <p><strong>Último Gerador</strong> · <span data-i18n="footer.text">jogo independente em desenvolvimento, feito com Godot.</span></p>
+  <ul class="social" id="social"></ul>
+  <p class="small" data-i18n="footer.privacy">Seu e-mail só será usado para avisar sobre o lançamento do jogo. Você pode sair da lista quando quiser.</p>
+</footer>
+
+<!-- Lightbox da galeria -->
+<dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+  <img id="lightbox-img" alt="">
+  <p id="lightbox-cap"></p>
+  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Anterior" data-i18n-attr="aria-label:lb.prev"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Próxima" data-i18n-attr="aria-label:lb.next"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+  <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Fechar" data-i18n-attr="aria-label:lb.close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+</dialog>
+
+<!-- Aviso de fim da demo (vem do jogo por postMessage) -->
+<dialog class="modal paper" id="demo-end" aria-labelledby="demo-end-title">
+  <span class="tape t1" aria-hidden="true"></span>
+  <h2 id="demo-end-title" data-i18n="end.title">Sete noites. A casa ficou de pé.</h2>
+  <p data-i18n="end.text">A estrada continua no jogo completo. Deixe seu e-mail e a gente avisa quando ele chegar na Steam.</p>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-spark" id="demo-end-go" data-i18n="end.go">Quero ser avisado</button>
+    <button type="button" class="btn btn-ghost" id="demo-end-close" data-i18n="end.close">Fechar</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Ícones (SVG próprios, traço simples) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 17h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.6 3.8 3.8 0 0 0 7 17z" fill="currentColor"/><path d="m9 19-1 2.5m5-2.5-1 2.5m5-2.5-1 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gen" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8V5h4v3m2 0V5h4v3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.8 10.5 10 14h2.4l-.8 3 3-3.6h-2.4z" fill="currentColor"/></symbol>
+  <symbol id="i-turret" viewBox="0 0 24 24"><path d="M4 20h16l-2-5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="9" width="8" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1.1 3.7a2.4 2.4 0 0 1-4.1.9L14.5 16h-5l-2.1 2a2.4 2.4 0 0 1-4.1-.9l-1.1-3.7A5 5 0 0 1 7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10v4M6 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1.1" fill="currentColor"/><circle cx="17.5" cy="13" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 3v5h7V3M8 21v-6h8v6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
